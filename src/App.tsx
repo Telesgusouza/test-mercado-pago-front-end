@@ -1,13 +1,10 @@
 import './App.css'
-import Checkout from './config/Checkout'
+import RoutesApp from './RoutesApp'
 
 function App() {
 
   return (
-    <section id="center">
-      <Checkout/>
-      <h1>ola mundo</h1>
-    </section>
+    <RoutesApp />
   )
 }
 
