@@ -32,7 +32,7 @@ export const Container = styled.section`
     }
 
     div {
-        background-color: red;
+        background-color: gray;
         overflow: hidden;
         width: 100%;
         height: 190px;

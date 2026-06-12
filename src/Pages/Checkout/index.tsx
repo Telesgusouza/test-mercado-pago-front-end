@@ -1,6 +1,9 @@
+import * as Styled from './style';
+
 import { useEffect, useState } from 'react';
 import { initMercadoPago, Payment } from '@mercadopago/sdk-react';
 import axios from 'axios';
+import { useNavigate, useParams } from 'react-router-dom';
 
 interface IPayment {
   paymentType: string,
@@ -25,20 +28,26 @@ initMercadoPago(import.meta.env.VITE_MERCADO_LIVRE_TOKEN);
 
 export default function Checkout() {
 
-  const [id, setId] = useState<null | string>(null);
+  const [idPreference, setIdPreference] = useState<null | string>(null);
   const [qrCodebase64, setQrCodebase64] = useState<null | string>(null);
+
+  const { id, amount } = useParams();
+
+  const navigate = useNavigate();
 
   useEffect(() => {
 
     async function getData() {
       const request = await axios.post("http://localhost:8080/v1/api/mercadopago");
 
-      setId(request.data.id);
+      setIdPreference(request.data.id);
 
     }
 
     getData();
+
   }, []);
+
 
   async function submit(e: IPayment) {
 
@@ -50,27 +59,33 @@ export default function Checkout() {
 
   }
 
-  async function submitPaymet(e:IPayment) {
+  async function submitPaymet(e: IPayment) {
 
     try {
-      const request = await axios.post("http://localhost:8080/v1/api/mercadopago/payment", {
+      const request = await axios.post("http://localhost:8080/v1/api/mercadopago/payment/" + id, {
         token: e.formData.token,
         paymentMethodId: e.formData.payment_method_id,
-        email: e.formData.payer.email
+        email: e.formData.payer.email,
+        amount: amount
       })
 
-      if(request.data.status == "approved"
+      if (request.data.status == "approved"
         && request.data.statusDetail == "accredited"
       ) {
         alert("Compra aprovada");
-      } 
+
+        setTimeout(() => {
+          navigate("/");
+        }, 700);
+
+      }
     } catch (e) {
       console.error(e)
     }
 
   }
 
-  async function submitPaymetPix(e:IPayment) {
+  async function submitPaymetPix(e: IPayment) {
 
     setQrCodebase64(null);
 
@@ -86,7 +101,6 @@ export default function Checkout() {
     } catch (e) {
       console.error(e)
     }
-
   }
 
 
@@ -102,13 +116,13 @@ export default function Checkout() {
   // feeDetails
 
   return (
-    <>
+    <Styled.Container>
       {
-        id !== null &&
+        idPreference !== null &&
         <Payment
           initialization={{
             amount: 1, // valor da compra
-            preferenceId: id // gerado pelo backend
+            preferenceId: idPreference // gerado pelo backend
           }}
           customization={{
             visual: {
@@ -121,7 +135,7 @@ export default function Checkout() {
 
               bankTransfer: 'all',
               prepaidCard: 'all',
-              
+
               ticket: 'all'        // aceita todos os boletos
 
             }
@@ -136,6 +150,6 @@ export default function Checkout() {
       {qrCodebase64 && (
         <img src={`data:image/png;base64,${qrCodebase64}`} className='qrcode' alt="" />
       )}
-    </>
+    </Styled.Container>
   );
 }
